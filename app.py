@@ -67,14 +67,14 @@ st.title("🩺 Medical RAG Assistant")
 # ============================================================
 # GROQ API KEY
 # ============================================================
-
-GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
-
-
+GROQ_API_KEY = (
+    st.secrets.get("GROQ_API_KEY")
+    or os.environ.get("GROQ_API_KEY")
+)
 if not GROQ_API_KEY:
-
-    st.error("GROQ_API_KEY is not configured.")
+    st.error("GROQ_API_KEY is not configured in Secrets.")
     st.stop()
+
 
 
 # ============================================================
@@ -741,13 +741,12 @@ QUESTION:
 
 ANSWER:
 """
-
-
     # --------------------------------------------------------
     # CALL GROQ
     # --------------------------------------------------------
 
     answer = None
+    last_error = None
 
     for attempt in range(2):
 
@@ -757,14 +756,20 @@ ANSWER:
                 prompt
             )
 
-            answer = response.content.strip()
+            content = getattr(response, "content", None)
 
-            break
+            if isinstance(content, str) and content.strip():
+                answer = content.strip()
+                break
+
+            last_error = "Empty response content from Groq"
 
         except Exception as e:
 
+            last_error = f"{type(e).__name__}: {e}"
+
             print(
-                f"Groq attempt {attempt + 1} failed: {e}"
+                f"Groq attempt {attempt + 1} failed: {last_error}"
             )
 
             if attempt == 0:
@@ -779,10 +784,12 @@ ANSWER:
     if not answer:
 
         return (
-            "Unable to generate an answer right now. "
+            f"Unable to generate an answer right now ({last_error}). "
             "Please try again.",
             []
         )
+
+    
 
 
     # --------------------------------------------------------
