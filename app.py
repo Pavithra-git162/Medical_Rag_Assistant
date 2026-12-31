@@ -42,7 +42,7 @@ RETRIEVAL_K = 8
 # Used only to reject completely unrelated questions.
 MAX_DISTANCE = 1.10
 
-GROQ_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL = "openai/gpt-oss-20b"
 
 FALLBACK_MESSAGE = (
     "I don't know based on the provided documents."
