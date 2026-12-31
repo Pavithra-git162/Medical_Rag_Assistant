@@ -35,7 +35,7 @@ MAX_DISTANCE = float(os.environ.get("RAG_MAX_DISTANCE", "1.10"))
 GROQ_MODEL = (
     st.secrets.get("GROQ_MODEL")
     or os.environ.get("GROQ_MODEL")
-    or "openai/gpt-oss-20b"
+    or "openai/gpt-oss-120b"
 )
 MAX_CONTEXT_CHARS_PER_CHUNK = 1800
 MAX_SOURCE_CHARS = 750
